@@ -1,9 +1,10 @@
 import type { Request, Response } from "express";
-import { forwardEmail, resend } from "../services/resend.service.js";
+import { resend } from "../services/resend.service.js";
 import logger from "../utils/logger.js";
 import type { EmailReceivedEvent, WebhookEventPayload } from "resend";
 import env from "../config/index.js";
 import type { Response as CustomResponse } from "../types/express.type.js";
+import mainQueue from "../queue/main.queue.js";
 
 export async function handleResendWebhook(
   req: Request,
@@ -62,7 +63,7 @@ export async function handleResendWebhook(
       sender: event.data.from,
     });
 
-    await forwardEmail(event.data.email_id);
+    await mainQueue.add("forward-email", { emailId: event.data.email_id });
 
     res.status(200).json({
       status: true,

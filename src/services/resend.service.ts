@@ -7,10 +7,6 @@ import {
 } from "resend";
 import env from "../config/index.js";
 import { generateIdempotencyKey } from "../utils/functions.utils.js";
-import {
-  createIdempotencyKey,
-  updateIdempotencyKeyStatus,
-} from "./idempotency.service.js";
 
 const resend = new Resend(env.RESEND_API_KEY);
 
@@ -85,33 +81,4 @@ async function retrieveAndDownloadAttachments(
   return attachments;
 }
 
-/* Forward Email */
-async function forwardEmail(emailId: string) {
-  logger.info(`Forwarding email with ID: ${emailId} to the admin...`);
-
-  await createIdempotencyKey(emailId);
-
-  const email = await retrieveEmail(emailId);
-  const attachments = await retrieveAndDownloadAttachments(emailId);
-
-  const emailPayload: CreateEmailOptions = {
-    from: "Mail Bridge <message@bulushamnu.com>",
-    to: [env.ADMIN_EMAIL],
-    replyTo: email.from,
-    subject: email.subject,
-    headers: {
-      ...email.headers,
-      "X-Forwarded-By": "Mail Bridge API",
-    },
-    text: email.text || "",
-    attachments: attachments,
-  };
-
-  if (email.html) emailPayload.html = email.html;
-
-  await sendEmail(emailPayload);
-
-  await updateIdempotencyKeyStatus(emailId, "succeeded");
-}
-
-export { forwardEmail, retrieveEmail, retrieveAndDownloadAttachments, resend };
+export { retrieveEmail, retrieveAndDownloadAttachments, resend };
