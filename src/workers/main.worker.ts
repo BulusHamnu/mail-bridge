@@ -27,7 +27,7 @@ const mainWorkerProcessor = async (job: Job) => {
         from: `Mail Bridge <message@bulushamnu.com>`,
         to: [env.ADMIN_EMAIL],
         replyTo: body.email,
-        subject: `New Contact Form Submission from ${name}`,
+        subject: `New Contact Form Submission from ${body.name}`,
         html: contactFormTemplate(data),
       };
 
