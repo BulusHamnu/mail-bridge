@@ -5,6 +5,7 @@ import type { EmailReceivedEvent, WebhookEventPayload } from "resend";
 import env from "../config/index.js";
 import type { Response as CustomResponse } from "../types/express.type.js";
 import mainQueue from "../queue/main.queue.js";
+import { createIdempotencyKey } from "../services/idempotency.service.js";
 
 export async function handleResendWebhook(
   req: Request,
@@ -63,6 +64,7 @@ export async function handleResendWebhook(
       sender: event.data.from,
     });
 
+    await createIdempotencyKey(event.data.email_id);
     await mainQueue.add("forward-email", { emailId: event.data.email_id });
 
     res.status(200).json({

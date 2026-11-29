@@ -6,7 +6,7 @@ import contactFormSchema, {
 import zod from "zod";
 import type { Response as CustomResponse } from "../types/express.type.js";
 import { cleanDataBody } from "../utils/functions.utils.js";
-import { processContactFormMessage } from "../services/contact.service.js";
+import mainQueue from "../queue/main.queue.js";
 
 /* Handle contact form submission */
 async function handleContactForm(
@@ -19,7 +19,7 @@ async function handleContactForm(
     const result = await contactFormSchema.parseAsync(formData);
     const data = cleanDataBody(result) as ContactForm;
 
-    await processContactFormMessage(data);
+    await mainQueue.add("send-contact-emails", data);
 
     res.status(200).json({
       status: true,

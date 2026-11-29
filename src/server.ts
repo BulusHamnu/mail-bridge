@@ -8,7 +8,7 @@ import connectDB from "./config/db.js";
 import contactRoutes from "./routes/contact.route.js";
 import rateLimiter from "./middlewares/rateLimiter.js";
 import { type Job, Worker } from "bullmq";
-import mainWorkerprocessor from "./workers/main.worker.js";
+import mainWorkerProcessor from "./workers/main.worker.js";
 
 const app = express();
 
@@ -49,7 +49,7 @@ app.get("/", async (req, res) => {
 });
 
 /* Initiate worker */
-const mainWorker = new Worker("main-queue", mainWorkerprocessor, {
+const mainWorker = new Worker("main-queue", mainWorkerProcessor, {
   prefix: "mailbridge-app",
   connection: env.REDIS_CONNECTION,
   concurrency: 5,

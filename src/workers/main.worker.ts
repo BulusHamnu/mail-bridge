@@ -8,14 +8,35 @@ import {
 } from "../services/resend.service.js";
 import { type CreateEmailOptions } from "resend";
 import env from "../config/index.js";
+import type { ContactForm } from "../utils/validations/contactform.js";
+import {
+  contactFormTemplate,
+  contactFormReplyTemplate,
+} from "../utils/templates/contact.js";
 
-const mainWorkerprocessor = async (job: Job) => {
+/* Main Worker Processor */
+const mainWorkerProcessor = async (job: Job) => {
   const name = job.name;
   const data = job.data;
 
   switch (name) {
     case "send-contact-emails": {
-      const { adminEmailPayload, replyEmailPayload } = data;
+      const body: ContactForm = data;
+
+      const adminEmailPayload = {
+        from: `Mail Bridge <message@bulushamnu.com>`,
+        to: [env.ADMIN_EMAIL],
+        replyTo: body.email,
+        subject: `New Contact Form Submission from ${name}`,
+        html: contactFormTemplate(data),
+      };
+
+      const replyEmailPayload = {
+        from: "Hamnu Bulus Madu <no-reply@bulushamnu.com>",
+        to: [body.email],
+        subject: "Thanks for reaching out!",
+        html: contactFormReplyTemplate(data),
+      };
 
       await Promise.all([
         sendEmail(adminEmailPayload),
@@ -63,4 +84,4 @@ const mainWorkerprocessor = async (job: Job) => {
   }
 };
 
-export default mainWorkerprocessor;
+export default mainWorkerProcessor;
