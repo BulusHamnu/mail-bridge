@@ -24,6 +24,7 @@ app.use(
       "http://localhost:3000",
       "http://localhost:5173",
       "http://bulushamnu.com",
+      "https://www.bulushamnu.com",
     ],
     credentials: true,
   }),
