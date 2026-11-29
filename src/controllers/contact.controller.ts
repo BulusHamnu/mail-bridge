@@ -5,8 +5,8 @@ import contactFormSchema, {
 } from "../utils/validations/contactform.js";
 import zod from "zod";
 import type { Response as CustomResponse } from "../types/express.type.js";
-import { processContactFormMessage } from "../services/contact.service.js";
 import { cleanDataBody } from "../utils/functions.utils.js";
+import { processContactFormMessage } from "../services/contact.service.js";
 
 /* Handle contact form submission */
 async function handleContactForm(
@@ -15,10 +15,11 @@ async function handleContactForm(
 ) {
   try {
     const formData = req.body;
-    const result = await contactFormSchema.parseAsync(formData);
 
-    const clean = cleanDataBody(result) as ContactForm;
-    await processContactFormMessage(clean);
+    const result = await contactFormSchema.parseAsync(formData);
+    const data = cleanDataBody(result) as ContactForm;
+
+    await processContactFormMessage(data);
 
     res.status(200).json({
       status: true,

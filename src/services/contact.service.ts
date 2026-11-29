@@ -1,11 +1,11 @@
 import logger from "../utils/logger.js";
 import env from "../config/index.js";
 import type { ContactForm } from "../utils/validations/contactform.js";
-import { sendEmail } from "./resend.service.js";
 import {
   contactFormTemplate,
   contactFormReplyTemplate,
 } from "../utils/templates/contact.js";
+import mainQueue from "../queue/main.queue.js";
 
 /* Send contact form submission to admin */
 export async function processContactFormMessage(data: ContactForm) {
@@ -24,24 +24,12 @@ export async function processContactFormMessage(data: ContactForm) {
     html: contactFormReplyTemplate(data),
   };
 
-  const [adminResult, replyResult] = await Promise.allSettled([
-    sendEmail(adminEmailPayload),
-    sendEmail(replyEmailPayload),
-  ]);
+  await mainQueue.add("send-contact-emails", {
+    adminEmailPayload,
+    replyEmailPayload,
+  });
 
-  if (adminResult.status === "rejected") {
-    logger.error("Admin notification failed", {
-      error: adminResult.reason,
-    });
-  }
-
-  if (replyResult.status === "rejected") {
-    logger.error("Visitor acknowledgement failed", {
-      error: replyResult.reason,
-    });
-  }
-
-  logger.info("Contact form submission email sent successfully", {
+  logger.info("Contact form submission scheduled for email delivery", {
     name: data.name,
     email: data.email,
   });
